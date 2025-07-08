@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Copyright (c) 2023 Multus Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -89,7 +92,7 @@ func (o *Options) addFlags() {
 	fs.StringVar(&o.MultusLogFile, "multus-log-file", "", "multus log file")
 	fs.BoolVar(&o.OverrideNetworkName, "override-network-name", false, "override network name from master cni file (used only with --multus-conf-file=auto)")
 	fs.BoolVar(&o.CleanupConfigOnExit, "cleanup-config-on-exit", false, "cleanup config file on exit")
-	fs.BoolVar(&o.SkipMultusConfWatch, "skip-config-watch", false, "dont watch for config (master cni and kubeconfig) changes (used only with --multus-conf-file=auto)")
+	fs.BoolVar(&o.SkipMultusConfWatch, "skip-config-watch", false, "dont watch for config (master cni and kubeconfig) changes")
 	fs.BoolVar(&o.RenameConfFile, "rename-conf-file", false, "rename master config file to invalidate (used only with --multus-conf-file=auto)")
 	fs.StringVar(&o.ReadinessIndicatorFile, "readiness-indicator-file", "", "readiness indicator file (used only with --multus-conf-file=auto)")
 	fs.StringVar(&o.AdditionalBinDir, "additional-bin-dir", "", "adds binDir option to configuration (used only with --multus-conf-file=auto)")
@@ -251,7 +254,7 @@ func (o *Options) createKubeConfig(prevCAHash, prevSATokenHash []byte) ([]byte, 
 		return nil, nil, fmt.Errorf("cannot replace %q with temp file %q: %v", multusKubeConfig, tempKubeConfigFile, err)
 	}
 
-	fmt.Printf("kubeconfig is created in %s\n", multusKubeConfig)
+	fmt.Printf("%s kubeconfig is created in %s\n", time.Now().UTC().Format("2006-01-02T15:04:05.000Z"), multusKubeConfig)
 	return caHash, saTokenHash, nil
 }
 
@@ -620,8 +623,14 @@ func main() {
 		defer cleanupMultusConf(&opt)
 	}
 
-	watchChanges := opt.CleanupConfigOnExit && opt.MultusConfFile == "auto" && !opt.SkipMultusConfWatch
-	if watchChanges {
+	// Watch for kubeconfig changes (needed for both auto and manual config files)
+	// Enable by default unless explicitly disabled
+	watchKubeconfig := !opt.SkipMultusConfWatch
+	// Watch for master config changes (only needed for auto config files)
+	// Only enable if in daemon mode (cleanupConfigOnExit) and auto mode
+	watchMasterConfig := opt.CleanupConfigOnExit && opt.MultusConfFile == "auto" && !opt.SkipMultusConfWatch
+
+	if watchKubeconfig || watchMasterConfig {
 		fmt.Printf("Entering watch loop...\n")
 		masterConfigExists := true
 
@@ -639,27 +648,30 @@ func main() {
 					return
 				}
 
-				// TODO: should we watch master CNI config (by fsnotify? https://github.com/fsnotify/fsnotify)
-				_, err = os.Stat(masterConfigFilePath)
+				// Only watch master config changes for auto mode
+				if watchMasterConfig {
+					// TODO: should we watch master CNI config (by fsnotify? https://github.com/fsnotify/fsnotify)
+					_, err = os.Stat(masterConfigFilePath)
 
-				// if masterConfigFilePath is no longer exists
-				if os.IsNotExist(err) {
-					if masterConfigExists {
-						fmt.Printf("Master plugin @ %q has been deleted. waiting for its restoration...\n", masterConfigFilePath)
+					// if masterConfigFilePath is no longer exists
+					if os.IsNotExist(err) {
+						if masterConfigExists {
+							fmt.Printf("Master plugin @ %q has been deleted. waiting for its restoration...\n", masterConfigFilePath)
+						}
+						masterConfigExists = false
+						continue
 					}
-					masterConfigExists = false
-					continue
-				}
 
-				if !masterConfigExists {
-					fmt.Printf("Master plugin @ %q was restored. Regenerating given configuration.\n", masterConfigFilePath)
-					masterConfigExists = true
-				}
+					if !masterConfigExists {
+						fmt.Printf("Master plugin @ %q was restored. Regenerating given configuration.\n", masterConfigFilePath)
+						masterConfigExists = true
+					}
 
-				masterConfigFilePath, masterConfigHash, err = opt.createMultusConfig(masterConfigHash)
-				if err != nil {
-					fmt.Fprintf(os.Stderr, "failed to create multus config: %v\n", err)
-					return
+					masterConfigFilePath, masterConfigHash, err = opt.createMultusConfig(masterConfigHash)
+					if err != nil {
+						fmt.Fprintf(os.Stderr, "failed to create multus config: %v\n", err)
+						return
+					}
 				}
 			}
 		}
