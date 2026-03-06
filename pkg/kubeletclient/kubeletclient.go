@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Copyright (c) 2019 Intel Corporation
 // Copyright (c) 2021 Multus Authors
 //
@@ -143,6 +146,7 @@ func (rc *kubeletClient) GetPodResourceMap(pod *v1.Pod) (map[string]*types.Resou
 			}
 		}
 	}
+	types.SortDeviceIDs(resourceMap)
 	return resourceMap, nil
 }
 

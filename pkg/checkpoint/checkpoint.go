@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Copyright (c) 2018 Intel Corporation
 // Copyright (c) 2021 Multus Authors
 //
@@ -108,5 +111,6 @@ func (cp *checkpoint) GetPodResourceMap(pod *v1.Pod) (map[string]*types.Resource
 			}
 		}
 	}
+	types.SortDeviceIDs(resourceMap)
 	return resourceMap, nil
 }
