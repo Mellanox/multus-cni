@@ -383,6 +383,8 @@ annotations:
 ...
 ```
 
+A name without a namespace refers to the `multusNamespace`. When `namespaceIsolation` is enabled, the network must be in the `multusNamespace` or in one of the `globalNamespaces`. A reference to any other namespace, including the pod's own, is rejected, because this network replaces the pod's cluster network.
+
 ### `auxiliaryCNIChainName`
 
 `auxiliaryCNIChainName` (of value string) is used to express the name of an additional auxiliary CNI chain that will execute in order to composably execute chained CNI plugins from configurations on the host's disk in a subdirectory of the CNI configuration directory.

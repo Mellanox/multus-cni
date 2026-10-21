@@ -722,6 +722,14 @@ func tryLoadK8sPodDefaultNetwork(kubeClient *ClientInfo, pod *v1.Pod, conf *type
 		return nil, logging.Errorf("tryLoadK8sPodDefaultNetwork: more than one default network is specified: %s", netAnnot)
 	}
 
+	// An explicit namespace overrides multusNamespace above. With namespace
+	// isolation, accept only multusNamespace and the global namespaces,
+	// because this network replaces the pod's cluster network.
+	if conf.NamespaceIsolation && networks[0].Namespace != conf.MultusNamespace &&
+		!isValidNamespaceReference(networks[0].Namespace, conf.NonIsolatedNamespaces) {
+		return nil, logging.Errorf("tryLoadK8sPodDefaultNetwork: namespace isolation enabled, annotation violates permission, default network must be in namespace %v or a global namespace but refers to namespace %v", conf.MultusNamespace, networks[0].Namespace)
+	}
+
 	delegate, _, err := getKubernetesDelegate(kubeClient, networks[0], conf.ConfDir, pod, nil)
 	if err != nil {
 		return nil, logging.Errorf("tryLoadK8sPodDefaultNetwork: failed getting the delegate: %v", err)

@@ -666,6 +666,52 @@ var _ = Describe("k8sclient operations", func() {
 		Expect(err).To(MatchError(ContainSubstring("no default network is specified")))
 	})
 
+	DescribeTable("applies namespace isolation to the default-network annotation", func(annotation, wantNetwork string) {
+		// The pod is in namespace "test". "default" is the implicit global namespace.
+		fakePod := testutils.NewFakePod(fakePodName, "", annotation)
+		conf := `{
+			"name":"node-cni-network",
+			"type":"multus",
+			"clusterNetwork": "net2",
+			"multusNamespace" : "kube-system",
+			"namespaceIsolation": true,
+			"kubeconfig":"/etc/kubernetes/node-kubeconfig.yaml"
+		}`
+		netConf, err := types.LoadNetConf([]byte(conf))
+		Expect(err).NotTo(HaveOccurred())
+
+		clientInfo := NewFakeClientInfo()
+		_, err = clientInfo.AddPod(fakePod)
+		Expect(err).NotTo(HaveOccurred())
+		for _, nad := range [][2]string{
+			{"kube-system", "net1"}, {"kube-system", "net2"}, {"default", "net3"}, {"test", "net4"}, {"infra", "net5"},
+		} {
+			_, err = clientInfo.AddNetAttachDef(
+				testutils.NewFakeNetAttachDef(nad[0], nad[1], fmt.Sprintf("{\"type\": \"my%s\"}", nad[1])))
+			Expect(err).NotTo(HaveOccurred())
+		}
+
+		_, err = GetDefaultNetworks(fakePod, netConf, clientInfo, nil)
+		Expect(err).NotTo(HaveOccurred())
+
+		_, _, err = TryLoadPodDelegates(fakePod, netConf, clientInfo, nil)
+		if wantNetwork == "" {
+			Expect(err).To(MatchError(ContainSubstring("namespace isolation enabled")))
+			// The annotation must not replace the cluster network.
+			Expect(netConf.Delegates[0].Conf.Name).To(Equal("net2"))
+			return
+		}
+		Expect(err).NotTo(HaveOccurred())
+		Expect(netConf.Delegates[0].Conf.Name).To(Equal(wantNetwork))
+	},
+		Entry("allows an unqualified name, which resolves to the multus namespace", "net1", "net1"),
+		Entry("allows the multus namespace", "kube-system/net1", "net1"),
+		Entry("allows a global namespace", "default/net3", "net3"),
+		Entry("rejects the pod's own namespace", "test/net4", ""),
+		Entry("rejects another namespace", "infra/net5", ""),
+		Entry("rejects another namespace in the JSON form", `[{"name":"net5","namespace":"infra"}]`, ""),
+	)
+
 	It("fails with bad confdir", func() {
 		fakePod := testutils.NewFakePod(fakePodName, "", "net1")
 		conf := `{
