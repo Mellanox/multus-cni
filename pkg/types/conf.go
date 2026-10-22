@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Copyright (c) 2018 Intel Corporation
 // Copyright (c) 2021 Multus Authors
 //
@@ -157,13 +160,6 @@ func LoadDelegateNetConfFromConfList(confList *libcni.NetworkConfigList, netElem
 		if netElement.InfinibandGUIDRequest != "" {
 			delegateConf.InfinibandGUIDRequest = netElement.InfinibandGUIDRequest
 		}
-		if netElement.DeviceID != "" {
-			if deviceID != "" {
-				logging.Debugf("Warning: Both RuntimeConfig and ResourceMap provide deviceID. Ignoring RuntimeConfig")
-			} else {
-				delegateConf.DeviceID = netElement.DeviceID
-			}
-		}
 	}
 
 	return delegateConf, nil
@@ -248,13 +244,6 @@ func LoadDelegateNetConf(bytes []byte, netElement *NetworkSelectionElement, devi
 		}
 		if netElement.InfinibandGUIDRequest != "" {
 			delegateConf.InfinibandGUIDRequest = netElement.InfinibandGUIDRequest
-		}
-		if netElement.DeviceID != "" {
-			if deviceID != "" {
-				logging.Debugf("Warning: Both RuntimeConfig and ResourceMap provide deviceID. Ignoring RuntimeConfig")
-			} else {
-				delegateConf.DeviceID = netElement.DeviceID
-			}
 		}
 	}
 

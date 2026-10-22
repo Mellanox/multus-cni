@@ -234,6 +234,31 @@ var _ = Describe("k8sclient operations", func() {
 		Expect(err).To(MatchError("parsePodNetworkAnnotation: failed to parse pod Network Attachment Selection Annotation JSON format: invalid character 'a' looking for beginning of value"))
 	})
 
+	It("ignores a deviceID requested in the network annotation", func() {
+		fakePod := testutils.NewFakePod(fakePodName, `[{"name":"net1","deviceID":"0000:00:00.1"}]`, "")
+		net1 := `{
+		"name": "net1",
+		"type": "host-device",
+		"cniVersion": "0.3.1"
+	}`
+
+		clientInfo := NewFakeClientInfo()
+		_, err := clientInfo.AddPod(fakePod)
+		Expect(err).NotTo(HaveOccurred())
+		_, err = clientInfo.AddNetAttachDef(testutils.NewFakeNetAttachDef(fakePod.ObjectMeta.Namespace, "net1", net1))
+		Expect(err).NotTo(HaveOccurred())
+
+		networks, err := GetPodNetwork(fakePod)
+		Expect(err).NotTo(HaveOccurred())
+		netConf, err := types.LoadNetConf([]byte(genericConf))
+		Expect(err).NotTo(HaveOccurred())
+		netConf.ConfDir = tmpDir
+		delegates, err := GetNetworkDelegates(clientInfo, fakePod, networks, netConf, nil)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(delegates).To(HaveLen(1))
+		Expect(delegates[0].DeviceID).To(BeEmpty())
+	})
+
 	It("can set the default-gateway on an additional interface", func() {
 		fakePod := testutils.NewFakePod(fakePodName, `[
 {"name":"net1"},
