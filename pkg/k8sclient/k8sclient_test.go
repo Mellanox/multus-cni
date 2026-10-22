@@ -1104,6 +1104,27 @@ users:
 		)
 	})
 
+	Context("parsePodNetworkAnnotation", func() {
+		DescribeTable("rejects an invalid interface name in the JSON format", func(networkAnnot string) {
+			pod := testutils.NewFakePod(fakePodName, networkAnnot, "")
+			_, err := GetPodNetwork(pod)
+			Expect(err).To(MatchError(ContainSubstring("Failed to parse interface name")))
+		},
+			Entry("containing '/'", `[{"name":"net1","interface":"x/../../../etc/kubernetes/admin.conf"}]`),
+			Entry("containing a space", `[{"name":"net1","interface":"my if"}]`),
+			Entry("longer than 15 characters", `[{"name":"net1","interface":"very_long_interface_name"}]`),
+			Entry("set with the deprecated interfaceRequest field", `[{"name":"net1","interfaceRequest":"x/../y"}]`),
+		)
+
+		It("accepts a valid interface name in the JSON format", func() {
+			pod := testutils.NewFakePod(fakePodName, `[{"name":"net1","interface":"my_interface"}]`, "")
+			networks, err := GetPodNetwork(pod)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(networks).To(HaveLen(1))
+			Expect(networks[0].InterfaceRequest).To(Equal("my_interface"))
+		})
+	})
+
 	Context("setPodNetworkAnnotation", func() {
 		It("Sets pod network annotations without error", func() {
 			fakePod := testutils.NewFakePod(fakePodName, "kube-system/net1", "")

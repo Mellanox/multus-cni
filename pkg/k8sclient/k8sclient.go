@@ -212,12 +212,6 @@ func parsePodNetworkObjectName(podnetwork string) (string, string, string, error
 		}
 	}
 
-	if len(netIfName) > 0 {
-		if len(netIfName) > (syscall.IFNAMSIZ-1) || strings.ContainsAny(netIfName, " \t\n\v\f\r/") {
-			return "", "", "", logging.Errorf("parsePodNetworkObjectName: Failed to parse interface name: must be less than 15 chars and not contain '/' or spaces. interface name '%s'", netIfName)
-		}
-	}
-
 	logging.Debugf("parsePodNetworkObjectName: parsed: %s, %s, %s", netNsName, networkName, netIfName)
 	return netNsName, networkName, netIfName, nil
 }
@@ -285,6 +279,10 @@ func parsePodNetworkAnnotation(podNetworks, defaultNamespace string) ([]*types.N
 		// compatibility pre v3.2, will be removed in v4.0
 		if n.DeprecatedInterfaceRequest != "" && n.InterfaceRequest == "" {
 			n.InterfaceRequest = n.DeprecatedInterfaceRequest
+		}
+		// validate interface name, which libcni uses in cache file paths
+		if len(n.InterfaceRequest) > (syscall.IFNAMSIZ-1) || strings.ContainsAny(n.InterfaceRequest, " \t\n\v\f\r/") {
+			return nil, logging.Errorf("parsePodNetworkAnnotation: Failed to parse interface name: must be less than 15 chars and not contain '/' or spaces. interface name '%s'", n.InterfaceRequest)
 		}
 	}
 
