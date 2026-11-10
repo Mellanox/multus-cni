@@ -49,13 +49,10 @@ spec:
         securityContext:
           runAsUser: 0
           allowPrivilegeEscalation: false
+        {{- with .Values.resources }}
         resources:
-          requests:
-            cpu: "100m"
-            memory: "50Mi"
-          limits:
-            cpu: "100m"
-            memory: "50Mi"
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         env:
         - name: MULTUS_TOKEN_WATCH
           value: "true"

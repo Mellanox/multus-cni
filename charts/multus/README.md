@@ -157,6 +157,24 @@ false
 			<td>set the nodeSelector to run the multus pods on</td>
 		</tr>
 		<tr>
+			<td>resources</td>
+			<td>object</td>
+			<td><pre lang="json">
+{
+  "limits": {
+    "cpu": "100m",
+    "memory": "50Mi"
+  },
+  "requests": {
+    "cpu": "100m",
+    "memory": "50Mi"
+  }
+}
+</pre>
+</td>
+			<td>resource requests and limits of the multus container; keep requests equal to limits so the pod stays in the Guaranteed QoS class. The memory limit also has to hold the page cache of the multus binary that the container copies to the host at start; if that copy is OOMKilled, raise the memory request and limit together</td>
+		</tr>
+		<tr>
 			<td>useImageDigest</td>
 			<td>bool</td>
 			<td><pre lang="json">
