@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: v2
+name: multus
+description: A Helm chart for multus CNI that enables attaching multiple network interfaces to pods
+type: application
+version: 1.0.11
+keywords:
+  - Multi-home Pods
+  - CNI
+  - Meta-Plugin
+home: https://github.com/k8snetworkplumbingwg/multus-cni
+sources:
+  - https://github.com/Mellanox/multus-cni/tree/nais
+  - https://github.com/k8snetworkplumbingwg/multus-cni
+appVersion: "1.0.11"

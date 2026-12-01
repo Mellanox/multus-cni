@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Default values for multus.
+
+# -- namespace where all the multus' resources must be deployed
+namespace: kube-system
+# -- name of the secret used to pull container images used by multus pods
+imagePullSecretName: ""
+dockerConfigSecret:
+  # -- name of the container registry hosting the images
+  registry: ""
+  # -- base64 encoded username:password credentials to pull all the multus K8s component's container images
+  # @default -- ""
+  auth: ""
+  # -- creates a k8s dockerconfigjson secret named imagePullSecretName using the registry and auth information
+  create: false
+# -- registry/project prepended to image.repository when it does not include a registry host
+imageRepositoryPrefix: ""
+# -- pin the image by appending the "@sha256:" digest prefix and image.sha256 to the tag
+useImageDigest: false
+# -- enable namespace isolation in CNI configuration
+namespaceIsolation: false
+# -- global namespaces accessible from all namespaces when namespace isolation is enabled
+globalNamespaces: "default"
+# -- multus container image. Each deployment sets the tag, and the digest when useImageDigest
+# is true.
+image:
+  repository: multus-cni
+  tag: ""
+  sha256: ""
+# -- set the nodeSelector to run the multus pods on
+# @default -- ""
+nodeSelector: {}

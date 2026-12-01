@@ -1,0 +1,53 @@
+{{ template "chart.header" . }}
+-----------------------
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.homepageLine" . }}
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.sourcesSection" . }}
+
+Multus CNI is a container network interface (CNI) plugin for Kubernetes that
+enables attaching multiple network interfaces to pods. Typically, in Kubernetes
+each pod only has one network interface (apart from a loopback) -- with Multus
+you can create a multi-homed pod that has multiple interfaces. This is
+accomplished by Multus acting as a "meta-plugin", a CNI plugin that can call
+multiple other CNI plugins.
+
+Multus CNI follows the [Kubernetes Network Custom Resource Definition De-facto
+Standard](https://docs.google.com/document/d/1Ny03h6IDVy_e_vmElOqR7UdTPAG_RNydhVE1Kx54kFQ/edit) to provide a standardized method by which to specify the
+configurations
+for additional network interfaces. This standard is put forward by the
+Kubernetes Network Plumbing Working Group.
+
+For more information see: https://github.com/k8snetworkplumbingwg/multus-cni
+
+Installation
+-----------------------
+
+The chart is in the `charts/multus` directory of this branch. Copy its values.yaml, edit
+the copy per deployment requirements and install the chart with it.
+`imageRepositoryPrefix` is required unless `image.repository` includes a registry host, and
+the chart has no default image tag: set `image.tag`.
+
+```text
+cp charts/multus/values.yaml my-values.yaml
+# modify my-values.yaml per deployment requirements
+helm install multus charts/multus -f my-values.yaml
+```
+
+Upgrading
+-----------------------
+
+To move to another version of the chart, check out that version and run 'helm upgrade'
+instead of 'helm install'. To update a value of an installed chart, edit my-values.yaml
+and run the same command.
+
+```text
+helm upgrade multus charts/multus -f my-values.yaml
+```
+-------
+
+{{ template "chart.valuesSectionHtml" . }}
