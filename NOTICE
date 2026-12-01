@@ -1,2 +1,18 @@
 Copyright 2016 Intel Corporation
 Copyright 2021 Multus Authors
+
+This product includes software developed by the Multus CNI project
+(https://github.com/k8snetworkplumbingwg/multus-cni), licensed under the
+Apache License, Version 2.0. A copy of the license is in LICENSE.
+
+This distribution is Multus CNI as packaged and modified by NVIDIA
+Corporation.
+
+Portions Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+All rights reserved.
+
+Go, shell, YAML and Helm template files changed by NVIDIA relative to the
+upstream baseline carry an NVIDIA SPDX-FileCopyrightText header; see the
+release notes for this version in CHANGELOG.md for a summary of the changes.
+
+Third-party dependency licenses are in vendor/, next to each module.
