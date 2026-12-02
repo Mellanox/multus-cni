@@ -47,9 +47,7 @@ network interfaces to a pod, as described below. This distribution adds:
 
 Multus CNI is a container network interface (CNI) plugin for Kubernetes that enables attaching multiple network interfaces to pods. Typically, in Kubernetes each pod only has one network interface (apart from a loopback) -- with Multus you can create a multi-homed pod that has multiple interfaces. This is accomplished by Multus acting as a "meta-plugin", a CNI plugin that can call multiple other CNI plugins.
 
-Multus CNI follows the [Kubernetes Network Custom Resource Definition De-facto Standard](https://docs.google.com/document/d/1Ny03h6IDVy_e_vmElOqR7UdTPAG_RNydhVE1Kx54kFQ/edit) to provide a standardized method by which to specify the configurations for additional network interfaces. This standard is put forward by the Kubernetes [Network Plumbing Working Group](https://docs.google.com/document/d/1oE93V3SgOGWJ4O1zeD1UmpeToa0ZiiO6LqRAmZBPFWM/edit).
-
-Multus is one of the projects in the [Baremetal Container Experience kit](https://networkbuilders.intel.com/network-technologies/container-experience-kits)
+Multus CNI follows the [Kubernetes Network Custom Resource Definition De-facto Standard](https://github.com/k8snetworkplumbingwg/multi-net-spec) to provide a standardized method by which to specify the configurations for additional network interfaces. This standard is put forward by the Kubernetes [Network Plumbing Working Group](https://github.com/k8snetworkplumbingwg/community).
 
 ### Multi-Homed pod
 
@@ -96,7 +94,11 @@ In addition to the [quick-start guide](docs/quickstart.md), you may:
 - [Development and Support Information](docs/development.md)
 - [Thick Plugin](docs/thick-plugin.md)
 - [Building multus-cni](BUILD.md)
-- [Contributing to Multus CNI](CONTRIBUTING.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy and threat model](SECURITY.md)
+- [Governance](GOVERNANCE.md)
+- [Releases](RELEASE.md)
+- [Changelog](CHANGELOG.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 
 ## Versions and releases
@@ -109,6 +111,17 @@ describes how releases are cut.
 
 ## Contact Us
 
-For any questions about Multus CNI, open up a GitHub issue or feel free to ask a question in #general in the [NPWG Slack](https://npwg-team.slack.com/).
+These branches accept issues but not pull requests. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to report a problem and where to send
+changes.
 
-To be invited, use [this slack invite link](https://join.slack.com/t/npwg-team/shared_invite/zt-1u2vmsn2b-tKdOokdPY73zn9B32JoAOg).
+- **A problem with this distribution**, including the Helm chart and the changes
+  in [CHANGELOG.md](CHANGELOG.md): open an
+  [issue](https://github.com/Mellanox/multus-cni/issues).
+- **A security vulnerability**: follow [SECURITY.md](SECURITY.md). Never use a
+  public issue or pull request.
+- **A question about Multus CNI itself, or a change to propose**: the upstream
+  project is the place for it — ask in `#general` in the
+  [NPWG Slack](https://npwg-team.slack.com/)
+  ([invite](https://join.slack.com/t/npwg-team/shared_invite/zt-1u2vmsn2b-tKdOokdPY73zn9B32JoAOg))
+  or open an issue [upstream](https://github.com/k8snetworkplumbingwg/multus-cni/issues).

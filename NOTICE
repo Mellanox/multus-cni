@@ -11,8 +11,9 @@ Corporation.
 Portions Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
 All rights reserved.
 
-Go, shell, YAML and Helm template files changed by NVIDIA relative to the
-upstream baseline carry an NVIDIA SPDX-FileCopyrightText header; see the
-release notes for this version in CHANGELOG.md for a summary of the changes.
+Source files changed by NVIDIA relative to the upstream baseline carry an
+NVIDIA SPDX-FileCopyrightText header. The authoritative list of those paths is
+.licenserc.yaml; see the release notes for this version in CHANGELOG.md for a
+summary of the changes themselves.
 
 Third-party dependency licenses are in vendor/, next to each module.

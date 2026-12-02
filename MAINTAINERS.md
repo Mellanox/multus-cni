@@ -3,6 +3,10 @@
 Multus CNI is developed and maintained upstream. Send code changes, design
 questions and reviews there; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+These branches have no external maintainers. The NVIDIA owner who triages
+issues about this distribution is named in [CODEOWNERS](CODEOWNERS); see
+[GOVERNANCE.md](GOVERNANCE.md).
+
 ## Upstream maintainers
 
 These are the people who merged pull requests into upstream `master` in the

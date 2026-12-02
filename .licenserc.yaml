@@ -1,0 +1,39 @@
+# Configuration for Apache SkyWalking Eyes license header checker (https://github.com/apache/skywalking-eyes)
+#
+# Scope is the files NVIDIA wrote or changed in this distribution: the Helm
+# chart, the two build workflows, and the Go sources listed below. Everything
+# else, including vendor/ and the Go files this distribution has not touched,
+# is inherited from upstream and keeps upstream's headers, or lack of them,
+# unchanged.
+
+header:
+  license:
+    spdx-id: Apache-2.0
+    copyright-owner: NVIDIA CORPORATION & AFFILIATES
+    # license-eye lower-cases the header, rewrites "(c)" to "copyright" and
+    # joins lines before matching, so the pattern only anchors on the year.
+    pattern: |
+      [0-9]{4}(-[0-9]{4})? NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+      SPDX-License-Identifier: Apache-2.0
+
+  paths:
+    - 'charts/**/*.yaml'
+    - 'charts/**/*.tpl'
+    - 'charts/**/*.gotmpl'
+    - 'charts/**/.helmignore'
+    - '.github/workflows/build.yml'
+    - '.github/workflows/build-docs-only.yml'
+    - 'e2e/setup_cluster.sh'
+    - 'go.mod'
+    - 'cmd/thin_entrypoint/main.go'
+    - 'pkg/checkpoint/checkpoint.go'
+    - 'pkg/checkpoint/checkpoint_test.go'
+    - 'pkg/k8sclient/k8sclient.go'
+    - 'pkg/k8sclient/k8sclient_test.go'
+    - 'pkg/kubeletclient/kubeletclient.go'
+    - 'pkg/types/conf.go'
+    - 'pkg/types/types.go'
+
+  # These branches take no pull requests, so there is nothing to comment on, and
+  # the build workflow grants only "contents: read".
+  comment: never

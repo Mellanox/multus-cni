@@ -51,6 +51,9 @@ Changes in `nais` compared with upstream tag `v4.2.4`, commit
 
 ### Repository
 
-- NOTICE, BUILD.md, RELEASE.md, GOVERNANCE.md and MAINTAINERS.md describe the
-  distribution, and two workflows build and unit-test the tree in place of the
-  inherited ones.
+- NOTICE, BUILD.md, RELEASE.md, GOVERNANCE.md, MAINTAINERS.md, CONTRIBUTING.md,
+  CODE_OF_CONDUCT.md, CODEOWNERS and AGENTS.md describe the distribution, and
+  SECURITY.md carries the reporting policy and threat model.
+- Two workflows build and unit-test the tree in place of the inherited ones,
+  and `.github/dependabot.yaml` keeps actions, images and modules updated.
+- `.licenserc.yaml` lists the files that carry an NVIDIA SPDX header.

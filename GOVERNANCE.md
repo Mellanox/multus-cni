@@ -24,10 +24,14 @@ definitions. These decisions are made inside NVIDIA, not through a public
 process, and these branches have no external maintainers.
 
 - Releases are cut as described in [RELEASE.md](RELEASE.md).
-- Issues are triaged on a best-effort basis by the owners.
-- Conduct reports go to the contacts in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Issues about a release are triaged on a best-effort basis by the owner named
+  in [CODEOWNERS](CODEOWNERS).
+- Security reports are handled by NVIDIA PSIRT; see [SECURITY.md](SECURITY.md).
+- Conduct reports go to the contact in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-### Owners
+### Owner
 
-The NVIDIA team that maintains this distribution appoints the owners from its
-own members.
+The NVIDIA team that maintains this distribution appoints the owner from its own
+members, and the owner is named in [CODEOWNERS](CODEOWNERS). When ownership
+changes, the team updates CODEOWNERS in the next release and the previous owner
+is removed.

@@ -1,0 +1,47 @@
+version: 2
+updates:
+# Docker images
+- package-ecosystem: "docker"
+  directory: "/deployments"
+  schedule:
+    interval: "weekly"
+    day: "monday"
+  commit-message:
+    prefix: "chore:"
+
+- package-ecosystem: "docker"
+  directory: "/images"
+  schedule:
+    interval: "weekly"
+    day: "monday"
+  commit-message:
+    prefix: "chore:"
+
+# GitHub Actions
+- package-ecosystem: "github-actions"
+  directory: "/"
+  schedule:
+    interval: "weekly"
+    day: "monday"
+  commit-message:
+    prefix: "chore:"
+
+# Go modules. Dependencies are vendored, so these updates also refresh vendor/.
+- package-ecosystem: "gomod"
+  directory: "/"
+  schedule:
+    interval: "weekly"
+    day: "monday"
+  commit-message:
+    prefix: "chore:"
+  groups:
+    kubernetes-dependencies:
+      patterns:
+        - "k8s.io/*"
+        - "sigs.k8s.io/*"
+    gomod-dependencies:
+      patterns:
+        - "*"
+      exclude-patterns:
+        - "k8s.io/*"
+        - "sigs.k8s.io/*"

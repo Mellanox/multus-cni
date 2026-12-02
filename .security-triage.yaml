@@ -1,0 +1,61 @@
+# .security-triage.yaml
+version: "1.0"
+project: "multus-cni"
+last_updated: "2026-12-01T00:00:00Z"
+
+repository_exposure_classification:
+  visibility: "Public"
+  basis: "NVIDIA's distribution published on the nais and nais-release-* branches of https://github.com/Mellanox/multus-cni"
+  confirmed_by: "branch owner (NVIDIA SDN team)"
+  date: "2026-12-01"
+
+service_exposure_classification:
+  tier: "Public-Sensitive"
+  confidence: "high"
+  basis: "root-privileged CNI meta-plugin on every Kubernetes node; executes delegate CNI binaries and holds a cluster-scoped Kubernetes credential on the host filesystem; distributed as source"
+  confirmed_by: "branch owner (NVIDIA SDN team)"
+  date: "2026-12-01"
+
+false_positives:
+  - slug: "vendor-test-private-keys"
+    title: "Private key material reported in vendored third-party test fixtures"
+    file: "vendor/"
+    reason: >
+      Not credentials. Every match is an upstream test fixture vendored from
+      golang.org/x/crypto, golang.org/x/net, google.golang.org/grpc and
+      k8s.io, and each is published in those projects' own public
+      repositories. They are keys for localhost and test.com certificates
+      used by unit tests, not for any NVIDIA or customer system, and
+      nothing in this distribution presents them to a network.
+    triaged_by: "branch owner (NVIDIA SDN team)"
+    date: "2026-12-01"
+
+  - slug: "k8sclient-test-kubeconfig-rsa-key"
+    title: "RSA private key in the k8sclient test kubeconfig fixture"
+    file: "pkg/k8sclient/k8sclient_test.go"
+    reason: >
+      Not a credential. A self-signed client certificate and key for
+      "system:node:localhost.localdomain", valid 2019-05-31 to 2020-05-30 and
+      therefore long expired, embedded in a kubeconfig the unit tests write to
+      a temporary directory to exercise kubeconfig parsing. It was added
+      upstream and is public in the upstream repository.
+    triaged_by: "branch owner (NVIDIA SDN team)"
+    date: "2026-12-01"
+
+  - slug: "multus-sock-no-application-auth"
+    title: "Thick plugin API served without application-level authentication"
+    file: "pkg/server/server.go"
+    reason: >
+      Intended, and documented as a trust boundary in SECURITY.md rather than
+      suppressed. The socket is created by GetListener and chmod'ed to 0600
+      (config.UserRWPermission), so access is governed by host filesystem
+      permissions, which is the same model the kubelet device-plugin and CRI
+      sockets use. The only intended caller is multus-shim, executed by the
+      container runtime as root on the same node; adding a second
+      authentication scheme would not narrow that caller set.
+    triaged_by: "branch owner (NVIDIA SDN team)"
+    date: "2026-12-01"
+
+accepted_risks: []
+
+suppressed_cves: []

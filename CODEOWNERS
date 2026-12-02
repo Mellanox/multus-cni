@@ -1,0 +1,10 @@
+# Upstream OWNERS routing could not be kept: those accounts have no access to
+# this repository, so every rule would resolve to "Unknown owner" and no review
+# would ever be requested.
+#
+# The `nais` and `nais-release-*` branches do not accept pull requests.
+# Send changes upstream to https://github.com/k8snetworkplumbingwg/multus-cni.
+#
+# See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+* @girishmg

@@ -1,57 +1,38 @@
-# How to Contribute
+# Contributing to this distribution
 
-Multus CNI is [Apache 2.0 licensed](LICENSE) and accepts contributions via GitHub
-pull requests. This document outlines some of the conventions on development
-workflow, commit message formatting, contact points and other resources to make
-it easier to get your contribution accepted.
+**The `nais` and `nais-release-*` branches do not accept pull requests.**
+There are three routes:
 
-## Coding Style
+1. **To contribute a change**, send it to the
+   [upstream project](https://github.com/k8snetworkplumbingwg/multus-cni).
 
-Please follows the standard formatting recommendations and language idioms set out
-in [Effective Go](https://golang.org/doc/effective_go.html) and in the
-[Go Code Review Comments wiki](https://github.com/golang/go/wiki/CodeReviewComments).
+   Changes accepted upstream can reach a later release when `nais` is
+   rebased onto a newer upstream baseline.
+2. **To report a problem with this distribution**, including the Helm chart and
+   the NVIDIA changes listed in [CHANGELOG.md](CHANGELOG.md), open an
+   [issue](https://github.com/Mellanox/multus-cni/issues).
 
-## Certificate of Origin
+   If you attach a patch, sign off its commits with `git commit -s`, which
+   certifies the [Developer Certificate of Origin](https://developercertificate.org/).
+3. **To report a security vulnerability**, follow [SECURITY.md](SECURITY.md).
 
-In order to get a clear contribution chain of trust we use the [signed-off-by language](https://01.org/community/signed-process)
-used by the Linux kernel project.
+   Never use a public issue or pull request.
 
-## Format of the patch
+Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Beside the signed-off-by footer, we expect each patch to comply with the following format:
+## Contributing upstream
 
-```
-Change summary
+See upstream [CONTRIBUTING.md](https://github.com/k8snetworkplumbingwg/multus-cni/blob/master/CONTRIBUTING.md).
+Upstream's maintainers are listed in [MAINTAINERS.md](MAINTAINERS.md).
 
-More detailed explanation of your changes: Why and how.
-Wrap it to 72 characters.
-See [here] (http://chris.beams.io/posts/git-commit/)
-for some more good advices.
+## Review on these branches
 
-Fixes #NUMBER (or URL to the issue)
+There is no pull request review here. Issues are triaged on a best-effort basis
+by the owner named in [CODEOWNERS](CODEOWNERS), and NVIDIA's own changes are
+reviewed inside NVIDIA before a release is published (see
+[GOVERNANCE.md](GOVERNANCE.md)).
 
-Signed-off-by: <contributor@foo.com>
-```
+## Building and testing locally
 
-For example:
-
-```
-Fix poorly named identifiers
-  
-One identifier, fnname, in func.go was poorly named.  It has been renamed
-to fnName.  Another identifier retval was not needed and has been removed
-entirely.
-
-Fixes #1
-    
-Signed-off-by: Abc Xyz <abc.xyz@intel.com>
-```
-
-## Pull requests
-
-We accept github pull requests.
-
-## Email and Chat
-
-The project uses the Slack chat:
-- Slack: #[Intel-Corp](https://intel-corp.herokuapp.com/) channel on slack
+To build this distribution and run the same checks as CI before you open an
+issue, see [BUILD.md](BUILD.md).
