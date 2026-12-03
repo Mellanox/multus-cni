@@ -1,2 +1,11 @@
-# v1.0.11
-- First release: Multus as a thin plugin DaemonSet
+# Collapsed all previous releases to 1.0.11
+- deploy Multus as a thin plugin DaemonSet running /thin_entrypoint
+- refresh the kubeconfig when the service account token or CA changes
+- set namespaceIsolation and globalNamespaces in values.yaml
+- compose the image from imageRepositoryPrefix and image.repository, with useImageDigest to pin image.sha256
+- set allowPrivilegeEscalation to false in the daemonset containers
+- collapse the per-usecase values files into the default values.yaml
+- prefix Helm helper names so they do not collide in an umbrella chart
+- distroless container image
+- sort device IDs in a pod's resource map for deterministic ordering
+- bump Go to 1.26.10, x/net to v0.60.0, grpc to v1.83.2, and distroless to v4.1.6 for CVE fixes
