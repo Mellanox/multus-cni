@@ -1,12 +1,12 @@
 # Building multus-cni
 
 Everything here works without access to NVIDIA's internal systems. The base
-images are public: `golang:1.26.10` for the build stage and
+images are public: `golang:1.27.3` for the build stage and
 `nvcr.io/nvidia/distroless/go` from the NVIDIA NGC catalog for the runtime image.
 
 ## Toolchain
 
-- Go 1.26.10, as `go.mod` declares
+- Go 1.27.3, as `go.mod` declares
 - Docker with BuildKit (`docker buildx`) for the image
 - Helm 3 for the chart
 - [yq](https://github.com/mikefarah/yq) v4 for `make helm`
@@ -81,4 +81,4 @@ The chart pulls with `imagePullPolicy: Always`, so push the image; `kind load` i
 
 ## Go modules
 
-The Go modules are vendored in `vendor/`, so a build downloads no modules.
+A build downloads the Go modules that `go.sum` pins.

@@ -14,7 +14,7 @@ Multus CNI enables attaching multiple network interfaces to pods in Kubernetes.
 The `nais` and `nais-release-*` branches carry NVIDIA's distribution of
 that project for NVIDIA Cloud Partners (NCPs) and independent software vendors
 (ISVs) building networking on NVIDIA infrastructure: the upstream code at
-release v4.2.4 plus NVIDIA modifications. See [NOTICE](NOTICE) for the
+release v4.3.2 plus NVIDIA modifications. See [NOTICE](NOTICE) for the
 relationship to the upstream baseline.
 
 ### What these branches are not
