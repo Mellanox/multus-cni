@@ -1,5 +1,5 @@
 # This Dockerfile is used to build the image available on DockerHub
-FROM golang:1.27.3 as build
+FROM golang:1.27.4 as build
 
 # Add everything
 ADD . /usr/src/multus-cni
@@ -8,7 +8,7 @@ ARG TARGETPLATFORM
 RUN  cd /usr/src/multus-cni && \
      ./hack/build-go.sh
 
-FROM nvcr.io/nvidia/distroless/go:v4.2.1
+FROM nvcr.io/nvidia/distroless/go:v4.2.5
 LABEL org.opencontainers.image.source https://github.com/k8snetworkplumbingwg/multus-cni
 COPY --from=build /usr/src/multus-cni/bin/multus /usr/src/multus-cni/bin/
 COPY --from=build /usr/src/multus-cni/LICENSE /usr/src/multus-cni/LICENSE
