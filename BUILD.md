@@ -9,6 +9,7 @@ images are public: `golang:1.26.10` for the build stage and
 - Go 1.26.10, as `go.mod` declares
 - Docker with BuildKit (`docker buildx`) for the image
 - Helm 3 for the chart
+- [yq](https://github.com/mikefarah/yq) v4 for `make helm`
 - Root access for the unit tests that create network namespaces
 
 ## Binaries
@@ -57,6 +58,26 @@ is generated from `charts/multus/README.md.gotmpl` by
 [helm-docs](https://github.com/norwoodj/helm-docs). Run
 `helm-docs --chart-search-root charts` after you change `Chart.yaml` or
 `values.yaml`.
+
+## Chart for a local build
+
+`make helm` packages the chart into `build/helm` with
+`$(IMAGE_REGISTRY)/multus-cni:$(IMAGE_TAG)` as its image. It doesn't build or push
+the image unless asked:
+
+```bash
+export IMAGE_REGISTRY=registry.example.com/team   # default: localhost
+export IMAGE_TAG=$(git rev-parse --short HEAD)    # default: 8-character HEAD SHA
+
+make helm                                           # package only
+make helm BUILD=1                                   # build for the host platform, then package
+make helm BUILD=1 PLATFORMS=linux/amd64,linux/arm64 # multi-platform build (containerd image store)
+
+make push-image
+helm install multus build/helm/multus-*.tgz
+```
+
+The chart pulls with `imagePullPolicy: Always`, so push the image; `kind load` is not enough.
 
 ## Go modules
 
