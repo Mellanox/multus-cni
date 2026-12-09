@@ -58,6 +58,7 @@ type Options struct {
 	MultusLogFile            string
 	OverrideNetworkName      bool
 	CleanupConfigOnExit      bool
+	ForceConfigWatch         bool
 	RenameConfFile           bool
 	ReadinessIndicatorFile   string
 	AdditionalBinDir         string
@@ -92,6 +93,7 @@ func (o *Options) addFlags() {
 	fs.StringVar(&o.MultusLogFile, "multus-log-file", "", "multus log file")
 	fs.BoolVar(&o.OverrideNetworkName, "override-network-name", false, "override network name from master cni file (used only with --multus-conf-file=auto)")
 	fs.BoolVar(&o.CleanupConfigOnExit, "cleanup-config-on-exit", false, "cleanup config file on exit")
+	fs.BoolVar(&o.ForceConfigWatch, "force-config-watch", false, "watch for config changes even when --cleanup-config-on-exit is false (used only with --multus-conf-file=auto)")
 	fs.BoolVar(&o.SkipMultusConfWatch, "skip-config-watch", false, "dont watch for config (master cni and kubeconfig) changes")
 	fs.BoolVar(&o.RenameConfFile, "rename-conf-file", false, "rename master config file to invalidate (used only with --multus-conf-file=auto)")
 	fs.StringVar(&o.ReadinessIndicatorFile, "readiness-indicator-file", "", "readiness indicator file (used only with --multus-conf-file=auto)")
@@ -627,8 +629,8 @@ func main() {
 	// Enable by default unless explicitly disabled
 	watchKubeconfig := !opt.SkipMultusConfWatch
 	// Watch for master config changes (only needed for auto config files)
-	// Only enable if in daemon mode (cleanupConfigOnExit) and auto mode
-	watchMasterConfig := opt.CleanupConfigOnExit && opt.MultusConfFile == "auto" && !opt.SkipMultusConfWatch
+	// Only enable in daemon mode (cleanupConfigOnExit) or with --force-config-watch, and in auto mode
+	watchMasterConfig := (opt.CleanupConfigOnExit || opt.ForceConfigWatch) && opt.MultusConfFile == "auto" && !opt.SkipMultusConfWatch
 
 	if watchKubeconfig || watchMasterConfig {
 		fmt.Printf("Entering watch loop...\n")

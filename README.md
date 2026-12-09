@@ -91,6 +91,7 @@ In addition to the [quick-start guide](docs/quickstart.md), you may:
 - [How to use](docs/how-to-use.md)
 - [Quick Start Guide](docs/quickstart.md)
 - [Configuration](docs/configuration.md)
+- [Device resource assignment](docs/device-resource-assignment.md)
 - [Development and Support Information](docs/development.md)
 - [Thick Plugin](docs/thick-plugin.md)
 - [Building multus-cni](BUILD.md)
@@ -122,6 +123,5 @@ changes.
   public issue or pull request.
 - **A question about Multus CNI itself, or a change to propose**: the upstream
   project is the place for it — ask in `#general` in the
-  [NPWG Slack](https://npwg-team.slack.com/)
-  ([invite](https://join.slack.com/t/npwg-team/shared_invite/zt-1u2vmsn2b-tKdOokdPY73zn9B32JoAOg))
+  [NPWG Slack](https://cloud-native.slack.com/archives/C0C0JJF4U8L)
   or open an issue [upstream](https://github.com/k8snetworkplumbingwg/multus-cni/issues).

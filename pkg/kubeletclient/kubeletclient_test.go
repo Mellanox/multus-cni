@@ -46,8 +46,8 @@ var (
 )
 
 type fakeResourceServer struct {
-	server *grpc.Server
 	podresourcesapi.UnimplementedPodResourcesListerServer
+	server *grpc.Server
 }
 
 // TODO: This is stub code for test, but we may need to change for the testing we use this API in the future...
@@ -68,32 +68,6 @@ func (m *fakeResourceServer) List(_ context.Context, _ *podresourcesapi.ListPodR
 		},
 	}
 
-	cdiDevices := []*podresourcesapi.CDIDevice{
-		{
-			Name: "cdi-kind=cdi-resource",
-		},
-	}
-	draDriverName := "dra.example.com"
-	poolName := "worker-1-pool"
-	deviceName := "gpu-1"
-
-	claimsResource := []*podresourcesapi.ClaimResource{
-		{
-			CdiDevices: cdiDevices,
-			DriverName: draDriverName,
-			PoolName: poolName,
-			DeviceName: deviceName,
-		},
-	}
-
-	dynamicResources := []*podresourcesapi.DynamicResource{
-		{
-			ClaimName:      "resource-claim",
-			ClaimNamespace: "dynamic-resource-pod-namespace",
-			ClaimResources: claimsResource,
-		},
-	}
-
 	resp := &podresourcesapi.ListPodResourcesResponse{
 		PodResources: []*podresourcesapi.PodResources{
 			{
@@ -103,16 +77,6 @@ func (m *fakeResourceServer) List(_ context.Context, _ *podresourcesapi.ListPodR
 					{
 						Name:    "container-name",
 						Devices: devs,
-					},
-				},
-			},
-			{
-				Name:      "dynamic-resource-pod-name",
-				Namespace: "dynamic-resource-pod-namespace",
-				Containers: []*podresourcesapi.ContainerResources{
-					{
-						Name:             "dynamic-resource-container-name",
-						DynamicResources: dynamicResources,
 					},
 				},
 			},
@@ -249,34 +213,6 @@ var _ = Describe("Kubelet resource endpoint data read operations", func() {
 			Expect(resourceMap).To(Equal(outputRMap))
 		})
 
-		It("should return no error with dynamic resource", func() {
-			podUID := k8sTypes.UID("9f94e27b-4233-43d6-bd10-f73b4de6f456")
-			fakePod := &v1.Pod{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "dynamic-resource-pod-name",
-					Namespace: "dynamic-resource-pod-namespace",
-					UID:       podUID,
-				},
-				Spec: v1.PodSpec{
-					Containers: []v1.Container{
-						{
-							Name: "dynamic-resource-container-name",
-						},
-					},
-				},
-			}
-			client, err := getKubeletClient(testKubeletSocket)
-			Expect(err).NotTo(HaveOccurred())
-
-			outputRMap := map[string]*mtypes.ResourceInfo{
-				"resource-claim": {DeviceIDs: []string{"cdi-resource"}},
-			}
-			resourceMap, err := client.GetPodResourceMap(fakePod)
-			Expect(err).NotTo(HaveOccurred())
-			Expect(resourceMap).ShouldNot(BeNil())
-			Expect(resourceMap).To(Equal(outputRMap))
-		})
-
 		It("should return an error with garbage socket value", func() {
 			u, err := url.Parse("/badfilepath!?//")
 			Expect(err).NotTo(HaveOccurred())
@@ -338,6 +274,132 @@ var _ = Describe("Kubelet resource endpoint data read operations", func() {
 			Expect(err).NotTo(HaveOccurred())
 			Expect(resourceMap).ShouldNot(BeNil())
 			Expect(resourceMap).To(Equal(emptyRMap))
+		})
+	})
+
+	Context("GetPodResourceMap() DeviceID ordering", func() {
+		pod := &v1.Pod{
+			ObjectMeta: metav1.ObjectMeta{Name: "pod-name", Namespace: "pod-namespace"},
+		}
+
+		It("sorts IDs within a container and does not mutate kubelet-owned slices", func() {
+			c0IDs := []string{"0000:03:00.5", "0000:03:00.1"}
+			rc := &kubeletClient{
+				resources: []*podresourcesapi.PodResources{
+					{
+						Name:      "pod-name",
+						Namespace: "pod-namespace",
+						Containers: []*podresourcesapi.ContainerResources{
+							{
+								Name: "ctr-0",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: c0IDs},
+								},
+							},
+							{
+								Name: "ctr-1",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:00.9"}},
+								},
+							},
+						},
+					},
+				},
+			}
+
+			resourceMap, err := rc.GetPodResourceMap(pod)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(resourceMap["sriov"].DeviceIDs).To(Equal([]string{"0000:03:00.1", "0000:03:00.5", "0000:03:00.9"}))
+			Expect(c0IDs).To(Equal([]string{"0000:03:00.5", "0000:03:00.1"}))
+		})
+
+		It("does not reorder devices across containers", func() {
+			rc := &kubeletClient{
+				resources: []*podresourcesapi.PodResources{
+					{
+						Name:      "pod-name",
+						Namespace: "pod-namespace",
+						Containers: []*podresourcesapi.ContainerResources{
+							{
+								Name: "ctr-0",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:00.5"}},
+								},
+							},
+							{
+								Name: "ctr-1",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:00.1"}},
+								},
+							},
+						},
+					},
+				},
+			}
+
+			resourceMap, err := rc.GetPodResourceMap(pod)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(resourceMap["sriov"].DeviceIDs).To(Equal([]string{"0000:03:00.5", "0000:03:00.1"}))
+		})
+
+		// Each container requests two devices of the same resource name. IDs are
+		// sorted inside a container; container blocks stay in kubelet order.
+		It("sorts within each container when both have multiple devices of the same resource", func() {
+			rc := &kubeletClient{
+				resources: []*podresourcesapi.PodResources{
+					{
+						Name:      "pod-name",
+						Namespace: "pod-namespace",
+						Containers: []*podresourcesapi.ContainerResources{
+							{
+								Name: "ctr-0",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:02.3", "0000:03:02.0"}},
+								},
+							},
+							{
+								Name: "ctr-1",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:02.5", "0000:03:02.1"}},
+								},
+							},
+						},
+					},
+				},
+			}
+
+			resourceMap, err := rc.GetPodResourceMap(pod)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(resourceMap["sriov"].DeviceIDs).To(Equal([]string{
+				"0000:03:02.0", "0000:03:02.3",
+				"0000:03:02.1", "0000:03:02.5",
+			}))
+		})
+
+		It("aggregates then sorts multiple ContainerDevices rows for the same resource on one container", func() {
+			rc := &kubeletClient{
+				resources: []*podresourcesapi.PodResources{
+					{
+						Name:      "pod-name",
+						Namespace: "pod-namespace",
+						Containers: []*podresourcesapi.ContainerResources{
+							{
+								Name: "ctr-0",
+								Devices: []*podresourcesapi.ContainerDevices{
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:00.5", "0000:03:00.1"}},
+									{ResourceName: "sriov", DeviceIds: []string{"0000:03:00.9", "0000:03:00.2"}},
+								},
+							},
+						},
+					},
+				},
+			}
+
+			resourceMap, err := rc.GetPodResourceMap(pod)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(resourceMap["sriov"].DeviceIDs).To(Equal([]string{
+				"0000:03:00.1", "0000:03:00.2", "0000:03:00.5", "0000:03:00.9",
+			}))
 		})
 	})
 })
