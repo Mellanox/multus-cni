@@ -55,7 +55,7 @@ ifeq ($(BUILD),1)
 endif
 	$(MAKE) helm-package IMAGE_REGISTRY=$(IMAGE_REGISTRY) IMAGE_NAME=$(IMAGE_NAME) IMAGE_TAG=$(IMAGE_TAG)
 
-# Package the chart with imageRepositoryPrefix=$(IMAGE_REGISTRY),
+# Package the chart with global.imageRepositoryPrefix=$(IMAGE_REGISTRY),
 # image.repository=$(IMAGE_NAME) and image.tag=$(IMAGE_TAG) as defaults, without
 # building the image. The chart in the source tree is not modified.
 helm-package:
@@ -65,7 +65,7 @@ helm-package:
 	chart="$$stage/$(notdir $(CHART))" && \
 	cp -R $(CHART) "$$stage"/ && \
 	IMAGE_REGISTRY='$(IMAGE_REGISTRY)' IMAGE_NAME='$(IMAGE_NAME)' IMAGE_TAG='$(IMAGE_TAG)' \
-	yq -i '.imageRepositoryPrefix = strenv(IMAGE_REGISTRY) | .image.repository = strenv(IMAGE_NAME) | .image.tag = strenv(IMAGE_TAG) | .image.tag style="double" | .useImageDigest = false' \
+	yq -i '.global.imageRepositoryPrefix = strenv(IMAGE_REGISTRY) | .image.repository = strenv(IMAGE_NAME) | .image.tag = strenv(IMAGE_TAG) | .image.tag style="double" | .useImageDigest = false' \
 		"$$chart/values.yaml" && \
 	{ helm template "$$chart" | grep -q 'image: $(IMAGE)$$' \
 		|| { echo "packaged chart does not use $(IMAGE)"; exit 1; }; } && \

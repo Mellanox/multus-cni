@@ -74,7 +74,7 @@ multus.getClusterDefaultNad returns the name of cluster wide default net-attach-
 
 {{/*
 Generate full container image string by combining repository, tag and possible sha256 signature.
-When image.repository has no registry host, the top-level imageRepositoryPrefix is prepended to it,
+When image.repository has no registry host, global.imageRepositoryPrefix is prepended to it,
 allowing the same image name and tag to be relocated to another registry/project.
 When useImageDigest is true, image.sha256 is appended as "@sha256:<digest>".
 */}}
@@ -89,7 +89,7 @@ When useImageDigest is true, image.sha256 is appended as "@sha256:<digest>".
          passing one must not have the prefix prepended on top of it. */}}
   {{- $host := splitList "/" $repository | first }}
   {{- if not (or (contains "." $host) (contains ":" $host) (eq $host "localhost")) }}
-    {{- $prefix := required "imageRepositoryPrefix is required unless image.repository includes a registry host" .Values.imageRepositoryPrefix | trimSuffix "/" }}
+    {{- $prefix := required "global.imageRepositoryPrefix is required unless image.repository includes a registry host" .Values.global.imageRepositoryPrefix | trimSuffix "/" }}
     {{- $repository = printf "%s/%s" $prefix $repository }}
   {{- end }}
   {{- $imageString := printf "%s:%s" $repository $image.tag }}

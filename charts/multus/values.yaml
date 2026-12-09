@@ -15,8 +15,9 @@ dockerConfigSecret:
   auth: ""
   # -- creates a k8s dockerconfigjson secret named imagePullSecretName using the registry and auth information
   create: false
-# -- registry/project prepended to image.repository when it does not include a registry host
-imageRepositoryPrefix: ""
+global:
+  # -- registry/project prepended to image.repository when it does not include a registry host
+  imageRepositoryPrefix: ""
 # -- pin the image by appending the "@sha256:" digest prefix and image.sha256 to the tag
 useImageDigest: false
 # -- enable namespace isolation in CNI configuration
