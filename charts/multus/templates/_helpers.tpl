@@ -62,10 +62,11 @@ Create dockerconfigjson to access container registry
 {{- end }}
 
 {{/*
-multus.getClusterDefaultNad returns the name of cluster wide default net-attach-def
+multus.getClusterDefaultNad returns the cluster wide default net-attach-def from
+global.clusterDefaultNad, else from the deprecated top-level clusterDefaultNad
 */}}
 {{- define "multus.getClusterDefaultNad" }}
-{{- $clusterDefaultNad := .Values.clusterDefaultNad | default "default/ovn-primary" }}
+{{- $clusterDefaultNad := coalesce (.Values.global | default dict).clusterDefaultNad .Values.clusterDefaultNad "default/cluster-network" }}
 {{- if not (regexMatch "^[^/]+/[^/]+$" $clusterDefaultNad) }}
   {{- fail "clusterDefaultNad must be in the format of namespace/name" }}
 {{- end }}

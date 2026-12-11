@@ -66,10 +66,10 @@ helm upgrade multus charts/multus -f my-values.yaml
 			<td>clusterDefaultNad</td>
 			<td>string</td>
 			<td><pre lang="json">
-"default/ovn-primary"
+""
 </pre>
 </td>
-			<td>namespace/name of the NetworkAttachmentDefinition that multus delegates every pod's cluster network to. Its namespace becomes multusNamespace in the CNI configuration.</td>
+			<td>deprecated: use global.clusterDefaultNad, which wins when both are set</td>
 		</tr>
 		<tr>
 			<td>dockerConfigSecret.auth</td>
@@ -97,6 +97,15 @@ false
 </pre>
 </td>
 			<td>name of the container registry hosting the images</td>
+		</tr>
+		<tr>
+			<td>global.clusterDefaultNad</td>
+			<td>string</td>
+			<td><pre lang="">
+"default/cluster-network"
+</pre>
+</td>
+			<td>namespace/name of the NetworkAttachmentDefinition that multus delegates every pod's cluster network to. Its namespace becomes multusNamespace in the CNI configuration.</td>
 		</tr>
 		<tr>
 			<td>global.imageRepositoryPrefix</td>
