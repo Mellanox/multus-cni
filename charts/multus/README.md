@@ -175,6 +175,15 @@ false
 			<td>set the nodeSelector to run the multus pods on</td>
 		</tr>
 		<tr>
+			<td>readinessIndicatorFile</td>
+			<td>string</td>
+			<td><pre lang="json">
+"/etc/cni/net.d/10-ovn-kubernetes.conf"
+</pre>
+</td>
+			<td>CNI configuration file of the default network; multus waits for it before handling a pod</td>
+		</tr>
+		<tr>
 			<td>resources</td>
 			<td>object</td>
 			<td><pre lang="json">

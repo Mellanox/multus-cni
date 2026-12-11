@@ -30,6 +30,8 @@ namespaceIsolation: false
 globalNamespaces: "default"
 # -- deprecated: use global.clusterDefaultNad, which wins when both are set
 clusterDefaultNad: ""
+# -- CNI configuration file of the default network; multus waits for it before handling a pod
+readinessIndicatorFile: "/etc/cni/net.d/10-ovn-kubernetes.conf"
 # -- multus container image. Each deployment sets the tag, and the digest when useImageDigest
 # is true.
 image:
