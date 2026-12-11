@@ -3,17 +3,17 @@
 ## Version numbering
 
 A release carries the version of the Helm chart in `charts/multus`, for example
-1.0.11. [CHANGELOG.md](CHANGELOG.md) names the upstream Multus CNI release and
+1.1.0. [CHANGELOG.md](CHANGELOG.md) names the upstream Multus CNI release and
 commit that each release is based on.
 
 ## Release branches
 
-- `nais` is the development line. Its chart version is that of the
-  latest release until the next release changes it.
+- `nais` is the development line. It carries the next minor version with a
+  `-pr` suffix, for example 1.2.0-pr, until that release is cut.
 - `nais-release-<major>.<minor>` carries the releases of one minor version, for
-  example `nais-release-1.0` for 1.0.11 and the 1.0 patch releases after it. It is cut from
-  `nais` and never rebased. Each release is tagged `release-<version>`, for
-  example `release-1.0.11`.
+  example `nais-release-1.1` for 1.1.0 and the 1.1 patch releases after it. It is cut from
+  `nais` and never rebased. Each release is tagged `nais-v<version>`, for
+  example `nais-v1.1.0`.
 
 ## What a release contains
 

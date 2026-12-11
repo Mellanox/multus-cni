@@ -6,6 +6,51 @@ Each release identifies the upstream release tag and commit used as its
 comparison baseline. Small fixes and internal refactoring are omitted.
 Releases carry the version of the Helm chart in `charts/multus`.
 
+## [1.1.0]
+
+Changes in `nais` compared with upstream tag `v4.3.2`, commit
+[`1d81062afcb32eb7290fa28bcbc482c3d0c5cae9`](https://github.com/k8snetworkplumbingwg/multus-cni/commit/1d81062afcb32eb7290fa28bcbc482c3d0c5cae9).
+Release 1.0.11 below lists the rest, apart from its device ID sorting, which upstream now does per container.
+
+### Deployment
+
+- **Image registry prefix:** The chart reads the prefix from `global.imageRepositoryPrefix`, so an umbrella chart
+  sets it once for all its subcharts. The top-level `imageRepositoryPrefix` is no longer read.
+- **Cluster default network:** `global.clusterDefaultNad` names, as `namespace/name`, the
+  NetworkAttachmentDefinition that Multus delegates every pod's cluster network to, and its namespace becomes
+  `multusNamespace`, which the chart previously hard-coded to `default`. The top-level `clusterDefaultNad` remains
+  as a deprecated fallback; the global value wins when both are set.
+- **Readiness indicator file:** `readinessIndicatorFile` sets the CNI configuration file Multus waits for, for
+  clusters whose default network writes a file other than the OVN-Kubernetes one. The default is unchanged.
+- **Resources:** `resources` sets the multus container's requests and limits; keep them equal so the pod stays in the
+  Guaranteed QoS class.
+- **App version:** `appVersion` takes the form `<yyyy>-<mm>.commitID`, and a release fills in the commit.
+- **Image:** The runtime base is `nvcr.io/nvidia/distroless/go:v4.2.5`.
+- **Local chart:** `make helm` packages the chart with a locally built image as its default; see
+  [BUILD.md](BUILD.md).
+
+### Networking
+
+- **Shared device pools:** A pod's default-network override and its other networks no longer select the same device
+  from a shared resource pool, and a cluster network that an override replaces takes no device. A device is counted
+  as used only once its network definition has loaded.
+- **Default network device information:** When a pod's default network has an allocated device, Multus generates
+  its device-info file and reports the device in `network-status`, as it does for other networks.
+- **Default route replacement:** Multus again deletes a container's existing default route before adding its own.
+  netlink reports a default route's destination as a zero `IPNet` rather than nil, so the earlier check missed it
+  and the route Multus added failed with `EEXIST`, leaving a chained CNI's route in place (upstream #1552).
+- **IPv6 default route in the result cache:** A `default-route` override now removes the delegate's IPv6 default
+  route from the libcni result cache. The cache entry was matched against the raw string `::0/0`, which never
+  matched the canonical `::/0` a real delegate writes (upstream #1576).
+- **Teardown with a missing interface:** Deleting the default gateway is a no-op when the interface is already
+  gone, instead of dereferencing a nil link and panicking, which happens routinely on pod teardown
+  (upstream #1554).
+
+### Dependencies
+
+- Build with Go 1.27.4, and update `golang.org/x/net` to v0.62.0 and `github.com/klauspost/compress` to v1.18.7.
+- Remove `vendor/`, as upstream does; a build downloads the modules that `go.sum` pins.
+
 ## [1.0.11]
 
 Changes in `nais` compared with upstream tag `v4.2.4`, commit

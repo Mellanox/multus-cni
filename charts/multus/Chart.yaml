@@ -5,7 +5,7 @@ apiVersion: v2
 name: multus
 description: A Helm chart for multus CNI that enables attaching multiple network interfaces to pods
 type: application
-version: 1.0.11
+version: 1.1.0
 keywords:
   - Multi-home Pods
   - CNI

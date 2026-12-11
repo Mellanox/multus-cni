@@ -105,8 +105,8 @@ In addition to the [quick-start guide](docs/quickstart.md), you may:
 ## Versions and releases
 
 Releases on these branches carry the version of the Helm chart in
-[`charts/multus`](charts/multus). The first, 1.0.11, is based on upstream Multus
-CNI v4.2.4; its branch is `nais-release-1.0` and its tag `release-1.0.11`. [CHANGELOG.md](CHANGELOG.md)
+[`charts/multus`](charts/multus). The latest, 1.1.0, is based on upstream Multus
+CNI v4.3.2; its branch is `nais-release-1.1` and its tag `nais-v1.1.0`. [CHANGELOG.md](CHANGELOG.md)
 names the upstream baseline of each release, and [RELEASE.md](RELEASE.md)
 describes how releases are cut.
 
