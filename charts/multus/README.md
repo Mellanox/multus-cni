@@ -63,6 +63,15 @@ helm upgrade multus charts/multus -f my-values.yaml
 	</thead>
 	<tbody>
 		<tr>
+			<td>clusterDefaultNad</td>
+			<td>string</td>
+			<td><pre lang="json">
+"default/ovn-primary"
+</pre>
+</td>
+			<td>namespace/name of the NetworkAttachmentDefinition that multus delegates every pod's cluster network to. Its namespace becomes multusNamespace in the CNI configuration.</td>
+		</tr>
+		<tr>
 			<td>dockerConfigSecret.auth</td>
 			<td>string</td>
 			<td><pre lang="">

@@ -24,6 +24,9 @@ useImageDigest: false
 namespaceIsolation: false
 # -- global namespaces accessible from all namespaces when namespace isolation is enabled
 globalNamespaces: "default"
+# -- namespace/name of the NetworkAttachmentDefinition that multus delegates every pod's
+# cluster network to. Its namespace becomes multusNamespace in the CNI configuration.
+clusterDefaultNad: "default/ovn-primary"
 # -- multus container image. Each deployment sets the tag, and the digest when useImageDigest
 # is true.
 image:

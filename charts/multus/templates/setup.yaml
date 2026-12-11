@@ -4,6 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 */ -}}
 {{- $clusterDefaultNad := include "multus.getClusterDefaultNad" . }}
 {{- $nameDict := split "/" $clusterDefaultNad }}
+{{- $multusNamespace := $nameDict._0 }}
 {{- $clusterNetwork := $nameDict._1 }}
 # Service Account
 apiVersion: v1
@@ -45,7 +46,7 @@ data:
       "namespaceIsolation": {{ .Values.namespaceIsolation | default false }},
       "globalNamespaces": {{ .Values.globalNamespaces | default "default" | quote }},
       "clusterNetwork": "{{ $clusterNetwork }}",
-      "multusNamespace": "default",
+      "multusNamespace": "{{ $multusNamespace }}",
       "defaultNetworks": [],
       "confDir": "/etc/cni/net.d",
       "readinessindicatorfile": "/etc/cni/net.d/10-ovn-kubernetes.conf",

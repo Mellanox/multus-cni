@@ -66,7 +66,7 @@ multus.getClusterDefaultNad returns the name of cluster wide default net-attach-
 */}}
 {{- define "multus.getClusterDefaultNad" }}
 {{- $clusterDefaultNad := .Values.clusterDefaultNad | default "default/ovn-primary" }}
-{{- if not (contains "/" $clusterDefaultNad) }}
+{{- if not (regexMatch "^[^/]+/[^/]+$" $clusterDefaultNad) }}
   {{- fail "clusterDefaultNad must be in the format of namespace/name" }}
 {{- end }}
 {{- print $clusterDefaultNad }}
