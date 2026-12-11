@@ -1,0 +1,6 @@
+include:
+  - project: 'sdn/sdn-cicd'
+    file: 'gitlab-cicd/multus-cni-gitlab-ci.yaml'
+    ref: 'main'
+    rules:
+      - when: always

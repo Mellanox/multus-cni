@@ -1,0 +1,10 @@
+projectID: 7737
+cicd:
+  deployment_mode: NGN-ic
+test:
+  cicd-tests:
+    ic:
+      run-groups:
+        - all-ic
+artifacts:
+  promote: no
